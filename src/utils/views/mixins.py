@@ -54,7 +54,9 @@ class PermissionMixin(UserPassesTestMixin):
     Define self.level or self.subject and override PERMISSION to use this mixin.
     """
 
-    PERMISSION = up.AllowAll()
+    # Closed to anonymous users by default: set AllowAll explicitly for a
+    # public view.
+    PERMISSION = up.IsAuthenticated()
     raise_exception = True
 
     def set_level_data(self):

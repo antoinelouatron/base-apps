@@ -43,6 +43,16 @@ class AllowAll(Permission):
         return True
 
 
+class IsAuthenticated(Permission):
+    """
+    Any logged-in user. Default of PermissionMixin: a view that forgets to set
+    PERMISSION stays closed to anonymous users.
+    """
+
+    def has_permission(self, user, level=None, subject=None) -> bool:
+        return user.is_authenticated
+
+
 class _OR(Permission):
     """
     OR permission, checks if any of the given permissions are granted.

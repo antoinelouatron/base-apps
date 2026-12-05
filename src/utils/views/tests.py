@@ -417,3 +417,24 @@ class TestObjectPermission(TestCase):
         view = self.make_view(user, False, False)
         self.assertTrue(view.test_func())
         self.assertEqual(view.calls, [])
+
+
+class TestDefaultPermission(TestCase):
+    """Without PERMISSION, PermissionMixin turns anonymous users away."""
+
+    def view_for(self, user):
+        from utils.views.mixins import PermissionMixin
+
+        class DummyView(PermissionMixin, views.View):
+            pass
+
+        view = DummyView()
+        view.setup(types.SimpleNamespace(user=user))
+        return view
+
+    def test_anonymous_refused(self):
+        from django.contrib.auth.models import AnonymousUser
+        self.assertFalse(self.view_for(AnonymousUser()).test_func())
+
+    def test_logged_in_allowed(self):
+        self.assertTrue(self.view_for(get_user_model()(username="foo")).test_func())
