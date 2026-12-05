@@ -377,3 +377,43 @@ class TestMixins(TestCase):
             META={},)
         resp = view(request)
         self.assertEqual(resp.status_code, 200)
+
+class TestObjectPermission(TestCase):
+    """has_object_permission runs after PERMISSION, superusers skip it."""
+
+    def make_view(self, user, permission, object_ok):
+        from utils import permissions as up
+        from utils.views.mixins import PermissionMixin
+
+        class Allow(up.Permission):
+            def has_permission(self, user, level=None, subject=None):
+                return permission
+
+        class DummyView(PermissionMixin, views.View):
+            PERMISSION = Allow()
+            calls = []
+
+            def has_object_permission(self, user):
+                self.calls.append(user)
+                return object_ok
+
+        view = DummyView()
+        view.setup(types.SimpleNamespace(user=user))
+        return view
+
+    def test_role_and_object_must_pass(self):
+        user = get_user_model()(username="foo")
+        self.assertTrue(self.make_view(user, True, True).test_func())
+        self.assertFalse(self.make_view(user, True, False).test_func())
+
+    def test_object_check_skipped_when_role_fails(self):
+        user = get_user_model()(username="foo")
+        view = self.make_view(user, False, True)
+        self.assertFalse(view.test_func())
+        self.assertEqual(view.calls, [])
+
+    def test_superuser_skips_object_check(self):
+        user = get_user_model()(username="root", is_superuser=True)
+        view = self.make_view(user, False, False)
+        self.assertTrue(view.test_func())
+        self.assertEqual(view.calls, [])

@@ -75,13 +75,26 @@ class PermissionMixin(UserPassesTestMixin):
             return True
         return cls.PERMISSION.has_permission(user, level, subject)
 
+    def has_object_permission(self, user) -> bool:
+        """
+        Object-level check, run after PERMISSION has passed. Superusers skip
+        it, like PERMISSION. Override instead of test_func: the role check,
+        authentication included, and the superuser bypass stay in place.
+
+        set_level_data has already run, so objects it loaded are available.
+        """
+        return True
+
     def test_func(self):
         # at the beginning of dispatch method
         request = getattr(self, "request", None)
         if not request:
             return False
         level, subject = self.set_level_data()
-        return self.check_permission(request.user, level, subject)
+        user = request.user
+        if not self.check_permission(user, level, subject):
+            return False
+        return user.is_superuser or self.has_object_permission(user)
 
 class JSONPermissionMixin(PermissionMixin):
     """
