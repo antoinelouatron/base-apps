@@ -1,25 +1,15 @@
-{% load static %}
+{% comment %}
+Aucun script ici : le bundle quill_editor démarre chaque éditeur portant
+data-quill-config, ce qui laisse passer une CSP sans script inline.
+
+Le contenu initial vit dans un textarea échappé, jamais rendu tel quel : un
+</template> dans la valeur ne peut plus refermer le conteneur. Le textarea est
+désactivé et sans nom, il n'est donc pas soumis.
+{% endcomment %}
 <div class="vLargeTextField django-quill-widget-container">
-    <div id="quill-{{ id }}" class="django-quill-widget" 
-    {% comment %}data-config="{{ config }}"{% endcomment %} data-type="django-quill"></div>
+    <div id="quill-{{ id }}" class="django-quill-widget" data-type="django-quill"
+        data-quill-config="{{ config }}" data-quill-input="quill-input-{{ id }}"
+        data-quill-initial="quill-initial-{{ id }}"></div>
     <input id="quill-input-{{ id }}" name="{{ name }}" type="hidden">
-    <template id="quill-template-{{ id }}">{{ value|safe }}</template>
-    <script>
-        (function() {
-            let wrap = function () {
-                var wrapper = new ns.QuillWrapper(
-                        "quill-{{ id }}",
-                        "quill-input-{{ id }}",
-                        JSON.parse("{{ config|safe|escapejs }}")
-                    );
-                    template = document.getElementById("quill-template-{{ id }}");
-                wrapper.quill.clipboard.dangerouslyPasteHTML(0, template.innerHTML);
-            };
-            if (document.readyState !== "loading") {
-                wrap();
-            } else {
-                document.addEventListener("DOMContentLoaded", wrap);
-            }
-        })();
-    </script>
+    <textarea id="quill-initial-{{ id }}" hidden disabled>{{ value }}</textarea>
 </div>

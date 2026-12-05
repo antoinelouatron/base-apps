@@ -10,7 +10,7 @@ from django.utils.encoding import force_str
 from django.utils.functional import Promise
 from django.utils.safestring import mark_safe
 
-from .config import DEFAULT_CONFIG, MEDIA_JS, MEDIA_CSS
+from .config import DEFAULT_CONFIG
 
 class LazyEncoder(DjangoJSONEncoder):
     def default(self, obj):
@@ -22,9 +22,10 @@ class LazyEncoder(DjangoJSONEncoder):
 json_encode = LazyEncoder().encode
 
 class QuillWidget(forms.Textarea):
-    class Media:
-        js = MEDIA_JS
-        css = {"all": MEDIA_CSS}
+    """
+    Éditeur Quill. Ses scripts et styles viennent du bundle du site, pas de
+    form.media.
+    """
 
     def __init__(self, config_name="default", *args, **kwargs):
         super().__init__(*args, **kwargs)
