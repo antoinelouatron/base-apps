@@ -105,3 +105,14 @@ class TestSanitize(TestCase):
         out = field.clean("<p>hi</p><script>alert(1)</script>")
         self.assertNotIn("<script>", out)
         self.assertIn("<p>hi</p>", out)
+    def test_form_field_keeps_given_quill_widget(self):
+        widget = widgets.QuillWidget(attrs={"class": "max-h-40"})
+        field = QuillFormField(required=False, widget=widget)
+        # Field.__init__ deep-copies the widget: check its config survived.
+        self.assertIsInstance(field.widget, widgets.QuillWidget)
+        self.assertEqual(field.widget.attrs.get("class"), "max-h-40")
+
+    def test_form_field_replaces_other_widget(self):
+        from django import forms
+        field = QuillFormField(required=False, widget=forms.Textarea)
+        self.assertIsInstance(field.widget, widgets.QuillWidget)
